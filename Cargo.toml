@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = [
+    "swarm-proto",
+    "swarm-work-coordinator",
+    "swarm-worker",
+]
+
+# Shared dependencies for all workspace members
+[workspace.dependencies]
+tokio = { version = "1", features = ["full"] }
+tonic = "0.10"
+prost = "0.12"

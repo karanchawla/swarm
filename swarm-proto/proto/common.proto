@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package swarm;
+
+// Identifies a specific task attempt (stage.task.attempt)
+message TaskAttemptId {
+    uint32 stage_idx = 1;     // Stage index (0-based)
+    uint32 task_idx = 2;      // Task index within stage (0-based)
+    uint32 attempt_idx = 3;   // Attempt number for retries (0-based)
+}
+
+// Identifies a worker within its pool
+message WorkerId {
+    uint32 pool_idx = 1;      // Worker pool index (maps to stage)
+    uint32 worker_idx = 2;    // Worker index within pool (0-based)
+    string process_id = 3;    // Unique process identifier for restarts
+}
+
+// How a task execution ended
+enum ExitStatus {
+    EXIT_STATUS_UNSPECIFIED = 0;
+    EXIT_STATUS_SUCCESS = 1;      // Normal exit with code 0
+    EXIT_STATUS_FAILED = 2;       // Non-zero exit code
+    EXIT_STATUS_TIMEOUT = 3;      // Task exceeded timeout
+    EXIT_STATUS_CANCELLED = 4;    // User or system cancelled
+}
+
+// Result of task execution
+message TaskResult {
+    ExitStatus status = 1;        // How the task ended
+    int32 exit_code = 2;          // Process exit code
+    string error_message = 3;     // Error details if failed
+}

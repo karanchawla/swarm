@@ -1,0 +1,10 @@
+[package]
+name = "swarm-work-coordinator"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+swarm-proto = { path = "../swarm-proto" }
+tokio = { workspace = true }
+tonic = { workspace = true }
+prost = { workspace = true }

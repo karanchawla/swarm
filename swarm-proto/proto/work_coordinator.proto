@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package swarm;
+
+import "common.proto";
+
+// Worker reports its current state to the server
+message WorkerStatus {
+    WorkerId worker_id = 1;
+
+    oneof state {
+        Idle idle = 2;
+        Running running = 3;
+        Finished finished = 4;
+    }
+
+    // Worker is idle and ready for work
+    message Idle {}
+
+    // Worker is currently executing a task
+    message Running {
+        TaskAttemptId task_attempt_id = 1;
+    }
+
+    // Worker has finished executing a task
+    message Finished {
+        TaskAttemptId task_attempt_id = 1;
+        TaskResult result = 2;
+    }
+}
+
+// Server commands the worker what to do next
+message WorkerAction {
+    oneof action {
+        StartTask start_task = 1;
+        Stop stop = 2;
+        ResetWorker reset_worker = 3;
+        Exit exit = 4;
+    }
+
+    // Start executing a task
+    message StartTask {
+        TaskAttemptId task_attempt_id = 1;
+        repeated string command = 2;    // Command and arguments to execute
+        uint64 timeout_ms = 3;          // Task timeout in milliseconds
+    }
+
+    // Stop current task execution
+    message Stop {
+        uint64 grace_period_ms = 1;     // Time to allow for graceful shutdown
+    }
+
+    // Reset worker state back to idle
+    message ResetWorker {}
+
+    // Shutdown worker process
+    message Exit {}
+}
+
+// Service for coordinating work between server and workers
+service WorkCoordinator {
+    // Worker long-polls for actions, reporting its current status
+    rpc GetWorkerAction(WorkerStatus) returns (WorkerAction);
+}
